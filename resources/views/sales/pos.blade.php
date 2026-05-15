@@ -306,19 +306,26 @@ function clearCart() {
 
 // ── Totals ────────────────────────────────────────────
 function recalculate() {
-    const items    = Object.values(cart);
+    const items = Object.values(cart);
+
     const subtotal = items.reduce((s, i) => s + i.total, 0);
-    const discPct  = parseFloat(document.getElementById('discountPercent').value) || 0;
-    const taxPct   = parseFloat(document.getElementById('taxPercent').value) || 0;
-    const disc     = subtotal * (discPct / 100);
-    const tax      = (subtotal - disc) * (taxPct / 100);
-    const total    = (subtotal - disc + tax);
+
+    const discPctEl = document.getElementById('discountPercent');
+    const taxPctEl   = document.getElementById('taxPercent'); // may not exist
+
+    const discPct = discPctEl ? parseFloat(discPctEl.value) || 0 : 0;
+    const taxPct  = taxPctEl ? parseFloat(taxPctEl.value) || 0 : 0;
+
+    const disc = subtotal * (discPct / 100);
+    const tax  = (subtotal - disc) * (taxPct / 100);
+    const total = subtotal - disc + tax;
 
     document.getElementById('subtotalDisplay').textContent = 'KES ' + subtotal.toFixed(2);
-    document.getElementById('discountDisplay').textContent = '-KES ' + disc.toFixed(2);
-    document.getElementById('taxDisplay').textContent      = 'KES ' + tax.toFixed(2);
-    document.getElementById('totalDisplay').textContent    = 'KES ' + total.toFixed(2);
-    calcChange();
+    document.getElementById('discountDisplay').textContent  = '-KES ' + disc.toFixed(2);
+    document.getElementById('taxDisplay').textContent       = 'KES ' + tax.toFixed(2);
+    document.getElementById('totalDisplay').textContent     = 'KES ' + total.toFixed(2);
+
+    calcChange()
 }
 
 function calcChange() {
