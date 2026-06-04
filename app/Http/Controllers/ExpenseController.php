@@ -13,23 +13,31 @@ class ExpenseController extends Controller
 {
     public function index(Request $request)
     {
+        $categories = ExpenseCategory::all();
+
         $query = Expense::with(['category', 'user']);
 
         if ($request->month) {
-            $query->whereMonth('expense_date', Carbon::parse($request->month)->month)
-                ->whereYear('expense_date', Carbon::parse($request->month)->year);
+            $date = Carbon::parse($request->month);
+            $query->whereMonth('expense_date', $date->month)
+                ->whereYear('expense_date', $date->year);
         }
 
         if ($request->category_id) {
             $query->where('expense_category_id', $request->category_id);
         }
 
-        $expenses = $query->latest('expense_date')->paginate(20)->withQueryString();
-        $categories = ExpenseCategory::all();
-        $totalMonth = Expense::whereMonth('expense_date', now()->month)
-            ->whereYear('expense_date', now()->year)->sum('amount');
+        $expenses = $query->orderBy('expense_date', 'desc')->paginate(20);
 
-        return view('expenses.index', compact('expenses', 'categories', 'totalMonth'));
+        $totalMonth = Expense::whereMonth('expense_date', now()->month)
+            ->whereYear('expense_date', now()->year)
+            ->sum('amount');
+
+        return view('expenses.index', [
+            'expenses' => $expenses,
+            'categories' => $categories,
+            'totalMonth' => $totalMonth,
+        ]);
     }
 
     public function create()
@@ -42,33 +50,30 @@ class ExpenseController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'expense_category_id' => 'required|exists:expense_categories,id',
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'amount' => 'required|numeric|min:0.01',
-            'expense_date' => 'required|date',
-            'payment_method' => 'required|in:cash,mpesa,card,bank_transfer',
-            'receipt_image' => 'nullable|image|max:2048',
+            'name' => 'required|string|max:255',
+            'type' => 'required|in:customer,group,foc',
+            'discount' => 'nullable|numeric|min:0|max:100',
         ]);
 
-        $data['user_id'] = auth()->id();
+        Pricelist::create([
+            'name' => $data['name'],
+            'type' => $data['type'],
+            'discount' => $data['discount'] ?? 0,
 
-        if ($request->hasFile('receipt_image')) {
-            $data['receipt_image'] = $request->file('receipt_image')->store('expenses', 'public');
-        }
+            // defaults for missing DB fields
+            'is_active' => 1,
+            'priority' => 1,
+        ]);
 
-        $expense = Expense::create($data);
-        AuditLog::log('created_expense', $expense);
-
-        return redirect()->route('expenses.index')
-            ->with('success', 'Expense recorded successfully.');
+        return redirect()->route('pricelists.index')
+            ->with('success', 'Pricelist created successfully.');
     }
 
     public function edit(Expense $expense)
     {
         $categories = ExpenseCategory::all();
 
-        return view('expenses.edit', compact('expense', 'categories'));
+        return view('expenses.index', compact('expenses', 'categories'));
     }
 
     public function update(Request $request, Expense $expense)

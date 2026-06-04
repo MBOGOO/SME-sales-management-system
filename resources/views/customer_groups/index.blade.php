@@ -19,12 +19,15 @@
                         <i class="bi bi-diagram-3 me-2 text-primary"></i>
                         Customer Groups
                     </h5>
+
                     <small class="text-muted">
                         Manage pricing groups, customer segments and discount tiers.
                     </small>
                 </div>
 
-                <a href="#" class="btn btn-primary btn-sm">
+                <a href="{{ route('customer-groups.create') }}"
+                   class="btn btn-primary btn-sm">
+
                     <i class="bi bi-plus-circle me-1"></i>
                     New Group
                 </a>
@@ -38,8 +41,7 @@
                         <tr>
                             <th>Group Name</th>
                             <th>Description</th>
-                            <th>Customers</th>
-                            <th>Default Discount</th>
+                            <th>Discount</th>
                             <th>Status</th>
                             <th class="text-end">Action</th>
                         </tr>
@@ -47,59 +49,75 @@
 
                     <tbody>
 
-                        <tr>
-                            <td class="fw-semibold">Retail</td>
-                            <td>Walk-in and normal retail customers</td>
-                            <td>124</td>
-                            <td>0%</td>
-                            <td>
-                                <span class="badge bg-success">Active</span>
-                            </td>
-                            <td class="text-end">
-                                <button class="btn btn-sm btn-light">
-                                    <i class="bi bi-pencil-square"></i>
-                                </button>
-                                <button class="btn btn-sm btn-light text-danger">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
+                        @forelse($groups as $group)
 
                         <tr>
-                            <td class="fw-semibold">Wholesale</td>
-                            <td>Bulk buyers and distributors</td>
-                            <td>38</td>
-                            <td>10%</td>
+
+                            <td class="fw-semibold">
+                                {{ $group->name }}
+                            </td>
+
                             <td>
-                                <span class="badge bg-success">Active</span>
+                                {{ $group->description ?? '-' }}
                             </td>
+
+                            <td>
+                                {{ number_format($group->default_discount, 2) }}%
+                            </td>
+
+                            <td>
+                                @if($group->is_active)
+                                    <span class="badge bg-success">
+                                        Active
+                                    </span>
+                                @else
+                                    <span class="badge bg-secondary">
+                                        Inactive
+                                    </span>
+                                @endif
+                            </td>
+
                             <td class="text-end">
-                                <button class="btn btn-sm btn-light">
+
+                                <a href="{{ route('customer-groups.edit', $group->id) }}"
+                                   class="btn btn-sm btn-light">
+
                                     <i class="bi bi-pencil-square"></i>
-                                </button>
-                                <button class="btn btn-sm btn-light text-danger">
-                                    <i class="bi bi-trash"></i>
-                                </button>
+                                </a>
+
+                                <form action="{{ route('customer-groups.destroy', $group->id) }}"
+                                      method="POST"
+                                      class="d-inline">
+
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button class="btn btn-sm btn-light text-danger"
+                                            onclick="return confirm('Delete this group?')">
+
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+
+                                </form>
+
                             </td>
+
                         </tr>
 
+                        @empty
+
                         <tr>
-                            <td class="fw-semibold">VIP</td>
-                            <td>Priority customers with loyalty benefits</td>
-                            <td>12</td>
-                            <td>15%</td>
-                            <td>
-                                <span class="badge bg-warning text-dark">Paused</span>
+
+                            <td colspan="5"
+                                class="text-center text-muted py-4">
+
+                                No customer groups found
+
                             </td>
-                            <td class="text-end">
-                                <button class="btn btn-sm btn-light">
-                                    <i class="bi bi-pencil-square"></i>
-                                </button>
-                                <button class="btn btn-sm btn-light text-danger">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </td>
+
                         </tr>
+
+                        @endforelse
 
                     </tbody>
 
@@ -123,17 +141,21 @@
 
             <div class="d-flex justify-content-between py-2 border-bottom">
                 <span>Total Groups</span>
-                <strong>3</strong>
+                <strong>{{ $groups->count() }}</strong>
             </div>
 
             <div class="d-flex justify-content-between py-2 border-bottom">
                 <span>Active Groups</span>
-                <strong>2</strong>
+                <strong>
+                    {{ $groups->where('is_active', true)->count() }}
+                </strong>
             </div>
 
             <div class="d-flex justify-content-between py-2">
-                <span>Total Customers</span>
-                <strong>174</strong>
+                <span>Inactive Groups</span>
+                <strong>
+                    {{ $groups->where('is_active', false)->count() }}
+                </strong>
             </div>
 
         </div>

@@ -10,9 +10,15 @@ class Expense extends Model
     use HasFactory;
 
     protected $fillable = [
-        'expense_category_id', 'user_id', 'title',
-        'description', 'amount', 'expense_date',
-        'receipt_image', 'payment_method',
+        'name',
+        'type',
+        'discount',
+        'description',
+        'customer_group_id',
+        'is_active',
+        'valid_from',
+        'valid_to',
+        'priority',
     ];
 
     protected $casts = [

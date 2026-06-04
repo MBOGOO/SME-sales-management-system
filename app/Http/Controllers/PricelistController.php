@@ -21,16 +21,20 @@ class PricelistController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'name' => 'required',
-            'type' => 'required', // customer, group, foc, etc
-            'discount' => 'nullable|numeric',
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'type' => 'required|in:customer,group,foc',
+            'discount' => 'nullable|numeric|min:0|max:100',
         ]);
 
-        Pricelist::create($request->all());
+        Pricelist::create([
+            'name' => $data['name'],
+            'type' => $data['type'],
+            'discount' => $data['discount'] ?? 0,
+        ]);
 
         return redirect()->route('pricelists.index')
-            ->with('success', 'Pricelist created successfully');
+            ->with('success', 'Pricelist created successfully.');
     }
 
     public function edit(Pricelist $pricelist)

@@ -13,6 +13,7 @@ class CustomerGroup extends Model
         'name', 'code', 'description', 'color',
         'discount_type', 'discount_value',
         'default_credit_limit', 'allow_credit', 'is_default',
+        'is_active', // Add this line
     ];
 
     protected $casts = [
@@ -20,6 +21,7 @@ class CustomerGroup extends Model
         'default_credit_limit' => 'decimal:2',
         'allow_credit' => 'boolean',
         'is_default' => 'boolean',
+        'is_active' => 'boolean', // Add this line (optional but recommended)
     ];
 
     // ── Relationships ──────────────────────────────────────────

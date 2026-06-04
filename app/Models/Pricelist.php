@@ -10,8 +10,15 @@ class Pricelist extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'description', 'customer_group_id',
-        'is_active', 'valid_from', 'valid_to', 'priority',
+        'name',
+        'type',
+        'discount',
+        'description',
+        'customer_group_id',
+        'is_active',
+        'valid_from',
+        'valid_to',
+        'priority',
     ];
 
     protected $casts = [
